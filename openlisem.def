@@ -1,0 +1,69 @@
+Bootstrap: docker
+From: ubuntu:24.04
+
+%files
+    # add specific qwt library
+   # /opt
+%post
+    # Make apt run non interactive
+    export DEBIAN_FRONTEND=noninteractive
+    # Update system to latest
+    apt-get --yes update
+    apt-get --yes upgrade
+    
+    # python3
+    apt-get --yes install python-is-python3
+    # Install prerequisites
+    apt-get --yes install wget git vim locales
+    # Configure default locale
+    echo "en_US.UTF-8 UTF-8" >> /etc/locale.gen
+    locale-gen en_US.utf8
+    /usr/sbin/update-locale LANG=en_US.utf8
+    export LC_ALL=en_US.utf8
+    export LANG=en_US.utf8
+    
+    # necessary build packages
+    apt-get install -y cmake cmake-gui gcc g++ libboost-all-dev libncurses5-dev libpython3-dev libqwt-qt5-dev libxerces-c-dev libxml2 libxml2-utils libxslt1-dev python3-numpy qt6-base-dev python3-docopt
+    # opengl
+    apt-get install --yes libglu1-mesa-dev freeglut3-dev mesa-common-dev build-essential
+    # gdal
+    apt-get install --yes gdal-bin libgdal-dev
+    export CPLUS_INCLUDE_PATH=/usr/include/gdal
+    export C_INCLUDE_PATH=/usr/include/gdal
+
+    #Install qwt multiaxis
+    cd /opt
+    # clone the multiaxes repository
+    git clone https://git.code.sf.net/p/qwt/git qwt-ma --branch qwt-multiaxes
+
+    # Compile qwt as per instructions
+    cd /opt/qwt-ma/
+    sed -i -E 's/(^QWT_CONFIG.*QwtSvg)/#\1/' qwtconfig.pri
+    qmake6 qwt.pro
+    make -j 3
+    make install
+
+    # Now that all prerequisites are in place, we can start compiling openlisem
+
+    # Download and install openlisem
+    # Reset path, otherwise the compilation will pick up the wrong libraries
+    #export PATH=$NOCONDA_PATH
+    cd /opt
+    git clone https://github.com/vjetten/openlisem.git --branch main_C
+    cd openlisem
+    #git checkout 2bab8b76dce2128cb650ae76e2091a9683029ca2
+    mkdir build
+    cd build
+    cmake -DCMAKE_BUILD_TYPE=Release ../
+    make -j 3
+%test
+    ls -l /opt/openlisem/build/Lisem
+    if [ $? -eq 0 ]; then
+        echo "Lisem was compiled."
+    else
+        echo "Lisem was not successfully compiled."
+        exit 1
+    fi
+
+%runscript
+    python -c 'print("Hello World! Hello from your custom Singularity image!")'

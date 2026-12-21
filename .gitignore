@@ -1,0 +1,4 @@
+# Built container images and binaries
+openlisem
+openlisem_apptainer
+*.sif

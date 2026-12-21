@@ -7,7 +7,6 @@ This git repo contains the files necessary to create a singularity container for
 ## Before container creation
 To use the code, there are a couple of changes that need to be done:
  * In the openlisem installation section of `openlisem.def`:
-   * Change the credentials used to pull the code
    * Change the branch used (if necessary)
    * Change the checkout (if necessary)
 * Install apptainer, follow the instructions on: https://apptainer.org/docs/admin/1.3/installation.html

@@ -4,6 +4,7 @@
 #SBATCH --ntasks=1
 #SBATCH --nodes=1
 #SBATCH --mail-type=START,FAIL,TIME_LIMIT_80
+#SBATCH --mail-user="fill user email"
 #SBATCH --cpus-per-task=32
 #SBATCH --mem-per-cpu=4G
 #SBATCH --output=%A_%a_%N_%J.out
